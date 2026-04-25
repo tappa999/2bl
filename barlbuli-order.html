@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>บาญบุลี — สั่งอาหาร</title>
+<link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;500;600&family=Mitr:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#2A1A0E;--card:#3A2415;--card2:#4A2E18;
+  --gold:#C8963C;--gold2:#F0B860;--cream:#F5EDD8;
+  --text:#F5EDD8;--muted:#A88860;--border:#5A3820;
+  --green:#2D6A4F;--red:#8B2020;
+}
+body{font-family:'Sarabun',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;padding-bottom:120px}
+
+header{background:linear-gradient(180deg,#1A0D05 0%,#2A1A0E 100%);padding:20px 16px 14px;text-align:center;position:sticky;top:0;z-index:100;border-bottom:1px solid var(--border)}
+.logo{font-family:'Mitr',sans-serif;font-size:26px;font-weight:600;color:var(--gold2);letter-spacing:1px}
+.logo-th{font-size:13px;color:var(--muted);margin-top:2px;letter-spacing:0.5px}
+.table-badge{display:inline-block;background:var(--gold);color:#1A0D05;font-size:12px;font-weight:600;padding:4px 16px;border-radius:20px;margin-top:8px;letter-spacing:0.5px}
+
+.promo-banner{background:linear-gradient(135deg,var(--red),#6B1515);margin:10px 14px;border-radius:12px;padding:10px 14px;display:flex;align-items:center;gap:10px;border:1px solid #A03030}
+.promo-icon{font-size:20px}
+.promo-text{flex:1}
+.promo-name{font-size:13px;font-weight:600;color:#FFD0D0}
+.promo-detail{font-size:11px;color:rgba(255,208,208,0.8);margin-top:2px}
+.promo-price{font-size:16px;font-weight:600;color:#FFB0B0}
+
+.search-wrap{padding:10px 14px;background:var(--bg)}
+.search-wrap input{width:100%;padding:10px 14px;border-radius:24px;border:1px solid var(--border);font-family:'Sarabun',sans-serif;font-size:14px;background:var(--card);color:var(--text);outline:none}
+.search-wrap input::placeholder{color:var(--muted)}
+.search-wrap input:focus{border-color:var(--gold)}
+
+.cats{display:flex;gap:8px;padding:8px 14px 12px;overflow-x:auto;scrollbar-width:none}
+.cats::-webkit-scrollbar{display:none}
+.cat{white-space:nowrap;padding:7px 14px;border-radius:20px;border:1px solid var(--border);font-size:13px;cursor:pointer;background:var(--card);color:var(--muted);font-family:'Sarabun',sans-serif;transition:all 0.15s}
+.cat.active{background:var(--gold);color:#1A0D05;border-color:var(--gold);font-weight:600}
+
+.sec-title{font-family:'Mitr',sans-serif;font-size:15px;color:var(--gold);padding:10px 14px 6px;border-top:1px solid var(--border);letter-spacing:0.5px}
+.menu-list{padding:0 14px;display:flex;flex-direction:column;gap:8px;margin-bottom:8px}
+
+.mcard{background:var(--card);border-radius:12px;border:1px solid var(--border);padding:11px 12px;display:flex;align-items:center;gap:10px}
+.mcard.has-qty{border-color:var(--gold);background:var(--card2)}
+.minfo{flex:1}
+.mname{font-size:14px;font-weight:600;color:var(--cream)}
+.mname-en{font-size:11px;color:var(--muted);margin-top:1px}
+.mprice{font-size:14px;font-weight:600;color:var(--gold);margin-top:4px}
+.mprice-note{font-size:11px;color:var(--muted)}
+.qty-ctrl{display:flex;align-items:center;gap:7px;flex-shrink:0}
+.qb{width:28px;height:28px;border-radius:50%;border:none;font-size:16px;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:transform 0.1s}
+.qb:active{transform:scale(0.88)}
+.qb.minus{background:var(--border);color:var(--cream)}
+.qb.plus{background:var(--gold);color:#1A0D05;font-weight:600}
+.qnum{font-size:15px;font-weight:600;color:var(--gold2);min-width:18px;text-align:center}
+
+.cart-bar{position:fixed;bottom:0;left:0;right:0;padding:12px 14px 16px;background:linear-gradient(180deg,transparent 0%,var(--bg) 20%);display:none;z-index:200}
+.cart-bar.show{display:block}
+.cart-btn{width:100%;padding:14px;border-radius:14px;background:var(--gold);border:none;font-family:'Mitr',sans-serif;font-size:16px;font-weight:500;color:#1A0D05;cursor:pointer;display:flex;justify-content:space-between;align-items:center;box-shadow:0 4px 20px rgba(200,150,60,0.4)}
+.cart-btn:active{background:var(--gold2)}
+
+.modal-bg{position:fixed;inset:0;background:rgba(0,0,0,0.7);z-index:300;display:none;align-items:flex-end}
+.modal-bg.open{display:flex}
+.modal{background:var(--card);border-radius:20px 20px 0 0;width:100%;max-height:82vh;overflow-y:auto;padding:16px 14px 32px;border-top:1px solid var(--border)}
+.mhandle{width:36px;height:4px;background:var(--border);border-radius:4px;margin:0 auto 14px;cursor:pointer}
+.mtitle{font-family:'Mitr',sans-serif;font-size:17px;color:var(--gold2);text-align:center;margin-bottom:12px}
+.crow{display:flex;align-items:center;gap:8px;padding:9px 0;border-bottom:1px solid var(--border)}
+.cname{flex:1;font-size:13px;color:var(--cream)}
+.cen{font-size:11px;color:var(--muted)}
+.cprice{font-size:13px;font-weight:600;color:var(--gold);min-width:58px;text-align:right}
+.cqc{display:flex;align-items:center;gap:5px}
+.cqb{width:24px;height:24px;border-radius:50%;border:none;font-size:14px;cursor:pointer;display:flex;align-items:center;justify-content:center}
+.cqb.m{background:var(--border);color:var(--cream)}
+.cqb.p{background:var(--gold);color:#1A0D05}
+.note-sec{margin:12px 0}
+.note-sec label{font-size:13px;color:var(--muted);display:block;margin-bottom:6px}
+.note-sec textarea{width:100%;border:1px solid var(--border);border-radius:10px;padding:9px 11px;font-family:'Sarabun',sans-serif;font-size:14px;resize:none;outline:none;color:var(--cream);background:var(--bg)}
+.note-sec textarea:focus{border-color:var(--gold)}
+.total-row{display:flex;justify-content:space-between;align-items:center;padding:12px 0 10px}
+.tlabel{font-family:'Mitr',sans-serif;font-size:15px;color:var(--muted)}
+.tval{font-family:'Mitr',sans-serif;font-size:22px;font-weight:600;color:var(--gold2)}
+.confirm-btn{width:100%;padding:14px;border-radius:14px;background:var(--gold);border:none;font-family:'Mitr',sans-serif;font-size:16px;font-weight:600;color:#1A0D05;cursor:pointer}
+.confirm-btn:active{background:var(--gold2)}
+
+.ok-screen{position:fixed;inset:0;background:var(--bg);z-index:500;display:none;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:32px}
+.ok-screen.show{display:flex}
+.ok-icon{font-size:68px;margin-bottom:16px;animation:pop 0.4s ease}
+@keyframes pop{from{transform:scale(0.4);opacity:0}to{transform:scale(1);opacity:1}}
+.ok-title{font-family:'Mitr',sans-serif;font-size:24px;color:var(--gold2);margin-bottom:8px}
+.ok-num{font-family:'Mitr',sans-serif;font-size:52px;font-weight:600;color:var(--gold);margin:8px 0 4px}
+.ok-numlabel{font-size:12px;color:var(--muted);margin-bottom:20px}
+.ok-sub{font-size:14px;color:var(--muted);line-height:1.8;margin-bottom:28px}
+.ok-back{padding:12px 32px;border-radius:12px;background:var(--card);border:1px solid var(--border);color:var(--gold);font-family:'Mitr',sans-serif;font-size:15px;cursor:pointer}
+
+.empty{text-align:center;padding:36px;color:var(--muted);font-size:14px}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">บาญบุลี</div>
+  <div class="logo-th">BARLBULI</div>
+  <div class="table-badge" id="tbadge">โต๊ะ 1</div>
+</header>
+
+<!-- Promo -->
+<div class="promo-banner">
+  <div class="promo-icon">🔥</div>
+  <div class="promo-text">
+    <div class="promo-name">โปรโมชั่นประจำเดือน • ยำคะน้ากรอบกุ้งสด</div>
+    <div class="promo-detail">โพสรูปเช็คอิน Facebook เปิดสาธารณะ รับส่วนลดทันที</div>
+  </div>
+  <div class="promo-price">฿90</div>
+</div>
+
+<div class="search-wrap">
+  <input type="search" id="search" placeholder="🔍  ค้นหาเมนู..." oninput="doFilter()">
+</div>
+<div class="cats" id="cats"></div>
+<div id="menu-wrap"></div>
+
+<div class="cart-bar" id="cbar">
+  <button class="cart-btn" onclick="openCart()">
+    <span id="cbar-count">🛒 ดูรายการ (0)</span>
+    <span id="cbar-total">฿0</span>
+  </button>
+</div>
+
+<div class="modal-bg" id="cmodal">
+  <div class="modal">
+    <div class="mhandle" onclick="closeCart()"></div>
+    <div class="mtitle">รายการที่สั่ง</div>
+    <div id="citems"></div>
+    <div class="note-sec">
+      <label>หมายเหตุ / แพ้อาหาร</label>
+      <textarea id="note" rows="2" placeholder="เช่น ไม่เผ็ด, ไม่ใส่ผัก, แพ้อาหารทะเล..."></textarea>
+    </div>
+    <div class="total-row">
+      <span class="tlabel">รวมทั้งหมด</span>
+      <span class="tval" id="mtotal">฿0</span>
+    </div>
+    <button class="confirm-btn" onclick="confirmOrder()">✓ ยืนยันการสั่งอาหาร</button>
+  </div>
+</div>
+
+<div class="ok-screen" id="okscreen">
+  <div class="ok-icon">🍽️</div>
+  <div class="ok-title">รับออเดอร์แล้วครับ!</div>
+  <div class="ok-num" id="onum">001</div>
+  <div class="ok-numlabel">หมายเลขออเดอร์</div>
+  <div class="ok-sub">กำลังเตรียมอาหารให้คุณ<br>กรุณารอสักครู่ 🙏</div>
+  <button class="ok-back" onclick="resetAll()">สั่งเพิ่ม / กลับหน้าเมนู</button>
+</div>
+
+<script>
+const ALL = [
+  // เมนูใหม่
+  {id:1,  name:'กุ้งทอดเกลือ',         en:'Fried River Prawn',         price:480, cat:'เมนูใหม่',     note:'ตัวละ 480 / 2ตัว 900 / 4ตัว 1700'},
+  // เมนูยอดนิยม
+  {id:2,  name:'เนื้อทอด 1 นาที',       en:'Beef 1 Minute',             price:300, cat:'เมนูยอดนิยม'},
+  {id:3,  name:'ข้าวมันกุ้ง',           en:"Shrimp's Paradise",         price:250, cat:'เมนูยอดนิยม'},
+  {id:4,  name:'ยำวุ้นเส้นผักหวานโบราณ',en:'Glass Noodle Thai Salad',   price:130, cat:'เมนูยอดนิยม'},
+  {id:5,  name:'กุ้งแช่น้ำปลาโบราณ',   en:'Fresh Raw Shrimps in Fish Sauce',price:200,cat:'เมนูยอดนิยม'},
+  {id:6,  name:'ทะเลผัดฉ่า',           en:'Spicy Seafood Stir-Fry',    price:200, cat:'เมนูยอดนิยม'},
+  {id:7,  name:'หมึกย่างซอส',           en:'Grilled Squid',             price:180, cat:'เมนูยอดนิยม'},
+  {id:8,  name:'ไก่ผัดเม็ดมะม่วง',     en:'Chicken & Cashew Stir-Fry', price:150, cat:'เมนูยอดนิยม'},
+  // อาหาร
+  {id:9,  name:'ข้าวผัดมันเนื้อ',       en:'Beef Fried Rice',           price:320, cat:'อาหาร'},
+  {id:10, name:'ข้าวผัดทรัฟเฟิลคอหมูย่างไข่ดอง', en:'Pork Neck & Truffle Fried Rice', price:160, cat:'อาหาร'},
+  {id:11, name:'ตับทอดกระเทียม',        en:"Pork's Liver Stir-Fry",     price:150, cat:'อาหาร'},
+  {id:12, name:'หมูต้มบ๊วย',           en:'Minced Pork with Pickled Plum Soup',price:150,cat:'อาหาร'},
+  {id:13, name:'ต้มจืดเต้าหู้หมูสับ',   en:'Clear Soup with Tofu and Minced Pork',price:150,cat:'อาหาร'},
+  {id:14, name:'ต้มแซ่บเนื้อเปื่อย',    en:'Spicy Tender Beef Soup',    price:200, cat:'อาหาร'},
+  {id:15, name:'ต้มยำกุ้ง',            en:'Tom-Yum Shrimps',           price:220, cat:'อาหาร', note:'น้ำข้น/น้ำใส'},
+  {id:16, name:'ต้มยำทะเล',            en:'Tom-Yum Mixed Seafood',     price:220, cat:'อาหาร', note:'น้ำข้น/น้ำใส'},
+  {id:17, name:'แกงส้มชะอมกุ้ง',       en:'Sour Curry with Shrimp and Cha-om Omelet',price:180,cat:'อาหาร'},
+  {id:18, name:'แกงเขียวหวานเนื้อตุ๋นเสริฟพร้อมแป้งโรตี',en:'Braised Beef Green Curry with Roti',price:230,cat:'อาหาร'},
+  {id:19, name:'ไข่ตุ๋นทรงเครื่อง',    en:'Steamed Egg',               price:150, cat:'อาหาร'},
+  {id:20, name:'ข้าวผัดกุ้งจานใหญ่',   en:'Family Size Fried Rice',    price:160, cat:'อาหาร'},
+  {id:21, name:'ปลากะพงนึ่งมะนาว',     en:'Steamed Seabass with Lime and Chillies',price:290,cat:'อาหาร'},
+  // ของทอด/ผัด
+  {id:22, name:'ทอดมันกุ้ง',           en:'Deep Fried Shrimps Donut',  price:180, cat:'ของทอด/ผัด'},
+  {id:23, name:'กะพงทอดน้ำปลา',        en:'Fried Sea Bass with Fish Sauce',price:290,cat:'ของทอด/ผัด'},
+  {id:24, name:'กุ้งชุบแป้งทอด',       en:'Deep Fried Shrimps',        price:160, cat:'ของทอด/ผัด'},
+  {id:25, name:'เมนูเด็กอ้วน',         en:"Fatty Boy's Dish",          price:150, cat:'ของทอด/ผัด'},
+  {id:26, name:'ฟักทองญี่ปุ่นซอสไข่เค็ม',en:'Fried Pumpkin with Salted Egg Sauce',price:150,cat:'ของทอด/ผัด'},
+  {id:27, name:'ไก่ทอดซอสเขียวหวาน',   en:'Fried Chicken with Green Curry',price:150,cat:'ของทอด/ผัด'},
+  {id:28, name:'หมูแดดเดียว',          en:'Fried Pork',                price:120, cat:'ของทอด/ผัด'},
+  {id:29, name:'ปลาหมึกชุบแป้งทอด',    en:'Deep Fried Squid',          price:180, cat:'ของทอด/ผัด'},
+  {id:30, name:'หอยแมลงภู่ผัดพริกเผา', en:'Green Mussel Sweet Chili Paste Stir-Fry',price:150,cat:'ของทอด/ผัด'},
+  {id:31, name:'หมูกรอบคั่วพริกเกลือ', en:'Crispy Pork Stir-Fry',      price:150, cat:'ของทอด/ผัด'},
+  {id:32, name:'ลิ้นวัวย่างซอส/ย่างเกลือ',en:'Grilled Beef Tongue',    price:180, cat:'ของทอด/ผัด'},
+  {id:33, name:'อู่ฉี่เนื้อตุ๋น',      en:'Braised Beef Chu-chee Curry',price:200,cat:'ของทอด/ผัด'},
+  {id:34, name:'เต้าหู้ทรงเครื่อง',    en:'Tofu Stir-Fry',             price:120, cat:'ของทอด/ผัด'},
+  {id:35, name:'กะเพราปลาหมึก',        en:'Squid & Holy Basil Stir-Fry',price:180,cat:'ของทอด/ผัด'},
+  {id:36, name:'ปลากะพงผัดขึ้นฉ่าย',   en:'Sea Bass with Celery Stir-Fry',price:150,cat:'ของทอด/ผัด'},
+  {id:37, name:'หอยแมลงภู่ผัดพริกสด',  en:'Green Mussel & Chili Stir-Fry',price:150,cat:'ของทอด/ผัด'},
+  {id:38, name:'ทะเลผัดผงกะหรี่',      en:'Seafood Curry Stir-Fry',    price:200, cat:'ของทอด/ผัด'},
+  {id:39, name:'กะหล่ำทอดน้ำปลา',      en:'Cabbage Stir-Fry',          price:90,  cat:'ของทอด/ผัด'},
+  // ข้าว/พาสต้า
+  {id:40, name:'ข้าวสวย 1 จาน',        en:'A Dish of Rice',            price:15,  cat:'ข้าว/พาสต้า'},
+  {id:41, name:'ข้าวสวย 1 โถ',         en:'A Pot of Rice',             price:80,  cat:'ข้าว/พาสต้า'},
+  {id:42, name:'ข้าวกะเพรากากหมู',      en:'Pork & Holy Basil over Rice',price:90, cat:'ข้าว/พาสต้า'},
+  {id:43, name:'ข้าวเนื้อพรีเมียมย่างไข่ดอง',en:'Grilled Premium Beef over Rice',price:120,cat:'ข้าว/พาสต้า'},
+  {id:44, name:'ข้าวลิ้นวัวย่างไข่ดอง', en:'Grilled Beef Tongue over Rice',price:140,cat:'ข้าว/พาสต้า'},
+  {id:45, name:'ข้าวแพนงเนื้อออสเตรเลียไข่เจียว',en:'AUS Beef with Panang Curry over Rice',price:130,cat:'ข้าว/พาสต้า'},
+  {id:46, name:'ข้าวผัดคอหมูย่าง',     en:'Pork Fried Rice',           price:120, cat:'ข้าว/พาสต้า'},
+  {id:47, name:'ข้าวเขียวหวานไก่กรอบ', en:'Fried Chicken with Green Curry over Rice',price:90,cat:'ข้าว/พาสต้า'},
+  {id:48, name:'สปาเก็ตตี้เบคอนคาโบนาร่า',en:'Spaghetti Bacon Carbonara',price:190,cat:'ข้าว/พาสต้า'},
+  {id:49, name:'สปาเก็ตตี้ครีมไข่กุ้ง', en:"Spaghetti Cream Shrimp's Roe",price:120,cat:'ข้าว/พาสต้า'},
+  {id:50, name:'เพนเน่ทรัฟเฟิลครีมซอส', en:'Penne Truffle Cream Sauce', price:150, cat:'ข้าว/พาสต้า'},
+  {id:51, name:'สปาเก็ตตี้เนื้อย่างผัดพริกแห้ง',en:'Spaghetti Grilled Beef Dried Chili',price:200,cat:'ข้าว/พาสต้า'},
+  {id:52, name:'สปาเก็ตตี้เบคอนผัดพริกแห้ง',en:'Spaghetti Bacon Dried Chili',price:120,cat:'ข้าว/พาสต้า'},
+  {id:53, name:'สปาเก็ตตี้แพนงเบคอน', en:'Spaghetti Bacon Panang Curry',price:190,cat:'ข้าว/พาสต้า'},
+  // ของทานเล่น
+  {id:54, name:'ปีกไก่ทอดบาญบุลี',     en:"Barlbuli's Chicken Wings",  price:150, cat:'ของทานเล่น'},
+  {id:55, name:'ปีกไก่ทอดแม็กกี้',     en:"Fried Chicken Wings with Maggie's Sauce",price:150,cat:'ของทานเล่น'},
+  {id:56, name:'สามชั้นคั่วพริกแห้ง',  en:'Pork Belly From Hell',      price:150, cat:'ของทานเล่น'},
+  {id:57, name:'สามชั้นทอดแม็กกี้',    en:"Fried Pork Belly with Maggie's Sauce",price:150,cat:'ของทานเล่น'},
+  {id:58, name:'คอหมูย่าง',            en:'Grilled Pork Neck',         price:150, cat:'ของทานเล่น'},
+  {id:59, name:'ยำผักบุ้งกรอบ',        en:'Crispy Morning Glory Thai Salad',price:120,cat:'ของทานเล่น'},
+  {id:60, name:'เอ็นไก่ทอด',          en:'Fried Chicken Knee Tendon', price:100, cat:'ของทานเล่น'},
+  {id:61, name:'เฟรนช์ฟรายส์',         en:'French Fried',              price:90,  cat:'ของทานเล่น'},
+  {id:62, name:'สาหร่ายเทมปุระ',       en:'Seaweed Tempura',           price:90,  cat:'ของทานเล่น'},
+  {id:63, name:'ยำเม็ดมะม่วง',         en:'Cashew Salad',              price:90,  cat:'ของทานเล่น'},
+  {id:64, name:'ไก่สามอย่าง',          en:'Mixed Nuts Salad',          price:90,  cat:'ของทานเล่น'},
+  // ไอศกรีม
+  {id:65, name:'ไอศกรีมบลูเบอร์รี่โยเกิร์ต',en:'Blueberry Yoghurt',   price:65,  cat:'ไอศกรีม'},
+  {id:66, name:'ไอศกรีมคุกกี้แอนด์ครีม',en:'Cookie And Cream',         price:65,  cat:'ไอศกรีม'},
+  {id:67, name:'ไอศกรีมสวิสช็อคโกแล็ต', en:'Swiss Chocolate',          price:65,  cat:'ไอศกรีม'},
+  {id:68, name:'ไอศกรีมราสเบอร์รี่ซอร์เบ',en:'Raspberry Sorbet',       price:65,  cat:'ไอศกรีม'},
+  {id:69, name:'ไอศกรีมวนิลาบีน',       en:'Vanilla Bean',             price:65,  cat:'ไอศกรีม'},
+  {id:70, name:'ไอศกรีมรัมเรซิน',       en:'Rum & Raisin',             price:65,  cat:'ไอศกรีม'},
+  {id:71, name:'ไอศกรีมกะทิรวมมิตร',    en:'Coconut Milk and Mixed Thai Topping',price:55,cat:'ไอศกรีม'},
+  {id:72, name:'ไอศกรีมเชอร์เบ็ทมะนาว', en:'Lime Sherbet',             price:55,  cat:'ไอศกรีม'},
+  {id:73, name:'ไอศกรีมสตรอเบอร์รี่',   en:'Strawberry',               price:55,  cat:'ไอศกรีม'},
+  {id:74, name:'Häagen-Dazs Coffee',    en:'Häagen-Dazs Coffee',        price:60,  cat:'ไอศกรีม'},
+  {id:75, name:'Häagen-Dazs Strawberry',en:'Häagen-Dazs Strawberry',    price:60,  cat:'ไอศกรีม'},
+  // เครื่องดื่ม
+  {id:76, name:'มะพร้าวสด',            en:'Fresh Coconut',             price:50,  cat:'เครื่องดื่ม'},
+  {id:77, name:'น้ำเปล่า / โซดา / น้ำแข็ง / โค้ก / เป๊ปซี่ / สไปรท์', en:'Soft Drinks',price:20, cat:'เครื่องดื่ม'},
+  // แอลกอฮอล์
+  {id:78, name:'Hoegaarden Rosée',      en:'Beer',                      price:300, cat:'เครื่องดื่ม'},
+  {id:79, name:'Budweiser',             en:'Beer',                      price:110, cat:'เครื่องดื่ม'},
+  {id:80, name:'Corona Extra',          en:'Beer',                      price:100, cat:'เครื่องดื่ม'},
+  {id:81, name:'Singha',                en:'Beer',                      price:90,  cat:'เครื่องดื่ม'},
+  {id:82, name:'Chang',                 en:'Beer',                      price:80,  cat:'เครื่องดื่ม'},
+  {id:83, name:'Regency',               en:'Liquor',                    price:500, cat:'เครื่องดื่ม'},
+  {id:84, name:'Sangsom',               en:'Liquor',                    price:380, cat:'เครื่องดื่ม'},
+  {id:85, name:'Sangsom (S)',           en:'Liquor',                    price:200, cat:'เครื่องดื่ม'},
+  {id:86, name:'Soju (Strawberry)',     en:'Liquor',                    price:100, cat:'เครื่องดื่ม'},
+  {id:87, name:'Juan Sébastien (Wine)', en:'Wine',                      price:850, cat:'เครื่องดื่ม'},
+];
+
+const CATS = ['ทั้งหมด', ...new Set(ALL.map(m => m.cat))];
+let cart = {};
+let activeCat = 'ทั้งหมด';
+let orderCount = 0;
+
+const params = new URLSearchParams(location.search);
+document.getElementById('tbadge').textContent = 'โต๊ะ ' + (params.get('table') || '1');
+
+function renderCats() {
+  document.getElementById('cats').innerHTML = CATS.map(c =>
+    `<div class="cat${c===activeCat?' active':''}" onclick="setCat('${c}')">${c}</div>`
+  ).join('');
+}
+
+function setCat(c) { activeCat = c; doFilter(); renderCats(); }
+
+function doFilter() {
+  const q = document.getElementById('search').value.toLowerCase();
+  const items = ALL.filter(m =>
+    (activeCat==='ทั้งหมด' || m.cat===activeCat) &&
+    (!q || m.name.toLowerCase().includes(q) || (m.en||'').toLowerCase().includes(q))
+  );
+  renderMenu(items);
+}
+
+function renderMenu(items) {
+  const wrap = document.getElementById('menu-wrap');
+  const cats = activeCat === 'ทั้งหมด' ? [...new Set(items.map(m => m.cat))] : [activeCat];
+  if (!items.length) { wrap.innerHTML = '<div class="empty">ไม่พบเมนู 🔍</div>'; return; }
+  wrap.innerHTML = cats.map(cat => {
+    const ci = items.filter(m => m.cat === cat);
+    if (!ci.length) return '';
+    return `<div class="sec-title">◆ ${cat}</div>
+    <div class="menu-list">${ci.map(m => `
+      <div class="mcard${cart[m.id]?.qty?' has-qty':''}" id="mc${m.id}">
+        <div class="minfo">
+          <div class="mname">${m.name}</div>
+          <div class="mname-en">${m.en||''}</div>
+          <div class="mprice">฿${m.price.toLocaleString()}${m.note?`<span class="mprice-note"> · ${m.note}</span>`:''}</div>
+        </div>
+        <div class="qty-ctrl">
+          <button class="qb minus" onclick="chg(${m.id},-1)">−</button>
+          <span class="qnum" id="q${m.id}">${cart[m.id]?.qty||0}</span>
+          <button class="qb plus" onclick="chg(${m.id},1)">+</button>
+        </div>
+      </div>`).join('')}</div>`;
+  }).join('');
+}
+
+function chg(id, d) {
+  const m = ALL.find(x => x.id === id);
+  if (!cart[id]) cart[id] = {...m, qty: 0};
+  cart[id].qty = Math.max(0, cart[id].qty + d);
+  if (!cart[id].qty) delete cart[id];
+  const qel = document.getElementById('q'+id);
+  const cel = document.getElementById('mc'+id);
+  if (qel) qel.textContent = cart[id]?.qty || 0;
+  if (cel) cel.classList.toggle('has-qty', !!(cart[id]?.qty));
+  updateBar();
+}
+
+function updateBar() {
+  const total = Object.values(cart).reduce((s,x) => s+x.price*x.qty, 0);
+  const count = Object.values(cart).reduce((s,x) => s+x.qty, 0);
+  const bar = document.getElementById('cbar');
+  bar.classList.toggle('show', count > 0);
+  document.getElementById('cbar-count').textContent = `🛒 ดูรายการ (${count})`;
+  document.getElementById('cbar-total').textContent = `฿${total.toLocaleString()}`;
+}
+
+function openCart() {
+  const items = Object.values(cart);
+  const total = items.reduce((s,x) => s+x.price*x.qty, 0);
+  document.getElementById('citems').innerHTML = items.length ? items.map(x => `
+    <div class="crow">
+      <div class="cname">${x.name}<br><span class="cen">${x.en||''}</span></div>
+      <div class="cqc">
+        <button class="cqb m" onclick="chg(${x.id},-1);openCart()">−</button>
+        <span style="font-size:13px;min-width:18px;text-align:center;font-weight:600;color:var(--gold2)">${x.qty}</span>
+        <button class="cqb p" onclick="chg(${x.id},1);openCart()">+</button>
+      </div>
+      <div class="cprice">฿${(x.price*x.qty).toLocaleString()}</div>
+    </div>`).join('') : '<div class="empty">ยังไม่มีรายการ</div>';
+  document.getElementById('mtotal').textContent = '฿' + total.toLocaleString();
+  document.getElementById('cmodal').classList.add('open');
+}
+
+function closeCart() { document.getElementById('cmodal').classList.remove('open'); }
+
+function confirmOrder() {
+  if (!Object.keys(cart).length) return;
+  orderCount++;
+  document.getElementById('onum').textContent = String(orderCount).padStart(3,'0');
+  document.getElementById('okscreen').classList.add('show');
+  closeCart();
+}
+
+function resetAll() {
+  cart = {};
+  document.getElementById('okscreen').classList.remove('show');
+  doFilter(); updateBar();
+}
+
+renderCats();
+doFilter();
+</script>
+</body>
+</html>
